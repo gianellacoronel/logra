@@ -1,4 +1,4 @@
-use anchor_lang::prelude::Pubkey;
+use anchor_lang::{AccountDeserialize, prelude::Pubkey};
 use litesvm::LiteSVM;
 use solana_keypair::Keypair;
 use solana_signer::Signer;
@@ -16,7 +16,16 @@ fn create_mission(svm: &mut LiteSVM, creator: &Keypair) -> Pubkey {
     );
 
     // Obtener el ID de la siguiente misión
-    let mission_counter_account = svm.get_account(&mission_counter_pda);
+    let mission_counter_account = match svm.get_account(&mission_counter_pda){
+        Some(account) => {
+            logra::MissionCounter::try_deserialize(
+                &mut account.data.as_slice()
+            )
+            .unwrap()
+            .count
+        }
+        None => 0,
+    };
 }
 
 #[test]
