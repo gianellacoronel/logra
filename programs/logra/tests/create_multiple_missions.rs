@@ -1,6 +1,23 @@
+use anchor_lang::prelude::Pubkey;
 use litesvm::LiteSVM;
 use solana_keypair::Keypair;
 use solana_signer::Signer;
+
+fn create_mission(svm: &mut LiteSVM, creator: &Keypair) -> Pubkey {
+    let creator_pubkey = creator.pubkey();
+
+    // Derivar PDA del contador
+    let (mission_counter_pda, _) = Pubkey::find_program_address(
+        &[
+            logra::constants::MISSION_COUNTER_SEED,
+            creator_pubkey.as_ref(),
+        ],
+        &logra::ID,
+    );
+
+    // Obtener el ID de la siguiente misión
+    let mission_counter_account = svm.get_account(&mission_counter_pda);
+}
 
 #[test]
 fn test_create_multiple_missions(){
