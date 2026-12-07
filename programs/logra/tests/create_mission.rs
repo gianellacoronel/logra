@@ -1,8 +1,7 @@
+use std::assert_eq;
+
 use anchor_lang::{
-    prelude::Pubkey,
-    solana_program::system_program,
-    InstructionData,
-    ToAccountMetas,
+    AccountDeserialize, InstructionData, ToAccountMetas, prelude::Pubkey, solana_program::system_program,
 };
 use litesvm::LiteSVM;
 use solana_keypair::Keypair;
@@ -88,5 +87,29 @@ fn test_create_mission() {
     let result = svm.send_transaction(transaction);
 
     // ASSERT: verificar que la transacción fue exitosa
-    assert!(result.is_ok(), "La creación de la misión falló");
+    assert!(
+        result.is_ok(),
+        "La creación de la misión falló: {:#?}",
+        result.err()
+    );
+
+    // Recuperar la cuenta Mission
+    let mission_account = svm.get_account(&mission_pda)
+        .expect("La cuenta Mission no fue creada");
+
+    // Deserializar los datos de la cuenta
+    let mission = logra::Mission::try_deserialize(
+        &mut mission_account.data.as_slice()
+    ).unwrap();
+
+    // Verificar los datos almacenados
+    assert_eq!(mission.name, "Primera misión");
+    assert_eq!(
+        mission.description,
+        "Completar mi primera misión en Logra"
+    );
+    assert_eq!(mission.creator, creator_pubkey);
+    assert_eq!(mission.start_at, None);
+    assert_eq!(mission.end_at, None);
+    assert!(mission.is_active);
 }
